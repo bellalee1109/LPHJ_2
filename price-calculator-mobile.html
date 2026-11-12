@@ -369,7 +369,7 @@
 
   <div class="lto-bar hidden" id="ltoBar">
     <button id="toggleLto" class="lto-toggle" type="button">
-      <span class="lto-head"><span class="t-lbl" data-i18n="lto.title">Sep Promo</span><span class="t-tag">9/19-10/7</span></span>
+      <span class="lto-head"><span class="t-lbl" data-i18n="lto.title">Nov Promo</span><span class="t-tag">11/13-11/22</span></span>
       <span class="t-val">Off</span>
     </button>
   </div>
@@ -485,7 +485,7 @@ let rows=[];
 const I18N={
   en:{
     title:'Price Calculator', settings:'Settings', amount:'Amount', add:'Add',
-    'lto.title':'Sep Promo', promo:'Promo', mbs:'MBS', tax:'Tax',
+    'lto.title':'Nov Promo', promo:'Promo', mbs:'MBS', tax:'Tax',
     ledger:'Ledger', 'ledger.sub':'— saved entries', clear:'Clear',
     empty:'Saved entries will appear here.',
     'settings.title':'Settings & Rates', done:'Done',
@@ -570,18 +570,18 @@ const PROMO_PRESETS=[
   {mode:'vip',key:'pp.vip'},
   {mode:'none',key:'pp.none'}
 ];
-// Limited-time promo (19 Sep – 7 Oct 2026) — all built on $10 off per $100 spend.
-// Base $10/$100 for everyone; with promo items +5% (non-VIP) or +10% (VIP).
+// Limited-time promo (13 Nov – 22 Nov 2026) — all built on $10 off per $100 spend.
+// Base $10/$100 for everyone; +5% for selected items or VIP, +5%+5% when both.
 const LTO_PRESETS=[
   {mode:'off',key:'lto.off'},
   {mode:'step',key:'lto.step'},
   {mode:'step5',key:'lto.step5'},
   {mode:'step10',key:'lto.step10'}
 ];
-// Visible 2026-09-19 through end of 2026-10-07
+// Visible 2026-11-13 through end of 2026-11-22
 function ltoWindowActive(){
   const now=new Date();
-  return now>=new Date(2026,8,19,0,0,0)&&now<=new Date(2026,9,7,23,59,59,999);
+  return now>=new Date(2026,10,13,0,0,0)&&now<=new Date(2026,10,22,23,59,59,999);
 }
 function applyLtoVisibility(){
   const on=ltoWindowActive(),bar=$('ltoBar');
