@@ -465,7 +465,7 @@
       <div class="sgs">
         <div class="sg-h2" data-i18n="fx.title">FX Rate</div>
         <div class="sg-line toggle-row">
-          <div class="field has-pre"><span class="pre">¥</span><input id="fx" type="number" inputmode="decimal" value="5.3"></div>
+          <div class="field has-pre"><span class="pre">¥</span><input id="fx" type="number" inputmode="decimal" value="5.2"></div>
           <span class="sg-lbl" data-i18n="rmb">RMB</span>
           <span></span>
         </div>
@@ -498,7 +498,8 @@ const I18N={
     compare:'Compare', entries:'entries', close:'Close', original:'Original', paid:'Paid',
     final:'Final', totalOf:'Total of {n} selected', taxRefund:'Tax refund', combined:'(combined)',
     refundYes:'YES', refundNo:'NO',
-    'pp.step6':'$6 off', 'pp.pct10':'10% off', 'pp.pct15':'10% + VIP 5%', 'pp.vip':'VIP 5%', 'pp.none':'None',
+    'pp.step6':'$6 off', 'pp.pct10':'10% off', 'pp.pct15':'10% + VIP 5%', 'pp.vip':'VIP 5%',
+    'pp.iter':'Selected items', 'pp.itervip':'VIP Selected', 'pp.none':'None',
     'lto.off':'Off', 'lto.step':'$10 off', 'lto.step5':'$10 +5%', 'lto.step10':'$10 +5%+VIP',
     'pl.pct':'{pc}% off', 'pl.pctVip':'{pc}% + VIP 5%', 'pl.step':'{off} off per {per}',
     'pl.sfx5':' + 5% off', 'pl.sfx10':' + 5% off + VIP 5%'
@@ -518,7 +519,8 @@ const I18N={
     compare:'对比', entries:'笔', close:'关闭', original:'原价', paid:'实付',
     final:'最终', totalOf:'已选 {n} 笔合计', taxRefund:'退税', combined:'（合计）',
     refundYes:'是', refundNo:'否',
-    'pp.step6':'减$6', 'pp.pct10':'减10%', 'pp.pct15':'10%+VIP5%', 'pp.vip':'VIP 5%', 'pp.none':'无',
+    'pp.step6':'减$6', 'pp.pct10':'减10%', 'pp.pct15':'10%+VIP5%', 'pp.vip':'VIP 5%',
+    'pp.iter':'迭代折扣', 'pp.itervip':'VIP 迭代折扣', 'pp.none':'无',
     'lto.off':'关', 'lto.step':'减$10', 'lto.step5':'$10 +5%', 'lto.step10':'$10 +5%+VIP',
     'pl.pct':'减{pc}%', 'pl.pctVip':'{pc}%+VIP5%', 'pl.step':'每消费{per}减{off}',
     'pl.sfx5':' + 额外5%', 'pl.sfx10':' + 额外5% + VIP 5%'
@@ -538,7 +540,8 @@ const I18N={
     compare:'比較', entries:'筆', close:'關閉', original:'原價', paid:'實付',
     final:'最終', totalOf:'已選 {n} 筆合計', taxRefund:'退稅', combined:'（合計）',
     refundYes:'是', refundNo:'否',
-    'pp.step6':'減$6', 'pp.pct10':'減10%', 'pp.pct15':'10%+VIP5%', 'pp.vip':'VIP 5%', 'pp.none':'無',
+    'pp.step6':'減$6', 'pp.pct10':'減10%', 'pp.pct15':'10%+VIP5%', 'pp.vip':'VIP 5%',
+    'pp.iter':'迭代折扣', 'pp.itervip':'VIP 迭代折扣', 'pp.none':'無',
     'lto.off':'關', 'lto.step':'減$10', 'lto.step5':'$10 +5%', 'lto.step10':'$10 +5%+VIP',
     'pl.pct':'減{pc}%', 'pl.pctVip':'{pc}%+VIP5%', 'pl.step':'每消費{per}減{off}',
     'pl.sfx5':' + 額外5%', 'pl.sfx10':' + 額外5% + VIP 5%'
@@ -568,6 +571,8 @@ const PROMO_PRESETS=[
   {mode:'pct10',key:'pp.pct10'},
   {mode:'pct15',key:'pp.pct15'},
   {mode:'vip',key:'pp.vip'},
+  {mode:'iter',key:'pp.iter'},
+  {mode:'itervip',key:'pp.itervip'},
   {mode:'none',key:'pp.none'}
 ];
 // Limited-time promo (13 Nov – 22 Nov 2026) — all built on $10 off per $100 spend.
@@ -591,6 +596,7 @@ function applyLtoVisibility(){
 // Only one promo applies: the limited-time promo wins when on; otherwise the old promo.
 function effPromo(s){
   if(s.lto&&s.lto!=='off')return {pmode:s.lto,off:10,per:100,pct:5};
+  if(s.pmode==='iter'||s.pmode==='itervip')return {pmode:s.pmode,off:300,per:3000,pct:s.pct};
   return {pmode:s.pmode,off:s.off,per:s.per,pct:s.pct};
 }
 function currentPromoPresetIdx(){
@@ -622,7 +628,7 @@ function settings(){return{
   mbs:+$('mbsRate').value/100,mbsOn:$('mbsOn').value,
   refund:$('refundOn').value,fx:+$('fx').value
 };}
-function promoDisc(a,p){if(p.pmode==='none')return 0;if(p.pmode==='vip')return a*0.05;const pc=(p.pct||10)/100;if(p.pmode==='pct10')return a*pc;if(p.pmode==='pct15')return a*(0.05+0.95*pc);if(p.per<=0||p.off<=0)return 0;const step=Math.floor(a/p.per)*p.off,afterStep=a-step;if(p.pmode==='step5')return step+afterStep*0.05;if(p.pmode==='step10')return step+afterStep*(1-0.95*0.95);if(p.pmode==='step5vip')return step+afterStep*(1-0.95*0.95);return step;}
+function promoDisc(a,p){if(p.pmode==='none')return 0;if(p.pmode==='vip')return a*0.05;const pc=(p.pct||10)/100;if(p.pmode==='pct10')return a*pc;if(p.pmode==='pct15')return a*(0.05+0.95*pc);if(p.per<=0||p.off<=0)return 0;const step=Math.floor(a/p.per)*p.off,afterStep=a-step;if(p.pmode==='step5')return step+afterStep*0.05;if(p.pmode==='step10')return step+afterStep*(1-0.95*0.95);if(p.pmode==='step5vip')return step+afterStep*(1-0.95*0.95);if(p.pmode==='iter')return step+afterStep*0.10;if(p.pmode==='itervip')return step+afterStep*(1-0.90*0.95);return step;}
 function compute(a,s){
   const ep=effPromo(s);
   const disc=promoDisc(a,ep),after=a-disc;
@@ -635,6 +641,8 @@ function compute(a,s){
 function promoLabelOf(p){
   if(p.pmode==='none')return t('pp.none');
   if(p.pmode==='vip')return t('pp.vip');
+  if(p.pmode==='iter')return t('pp.iter');
+  if(p.pmode==='itervip')return t('pp.itervip');
   const pc=p.pct||10;
   if(p.pmode==='pct10')return t('pl.pct',{pc});
   if(p.pmode==='pct15')return t('pl.pctVip',{pc});
@@ -747,9 +755,9 @@ function loadState(){
     const raw=localStorage.getItem(STORAGE_KEY);
     if(!raw)return;
     const stored=JSON.parse(raw);
-    if(stored&&stored.settings&&!stored.fxDefault53){
-      stored.settings.fx='5.3';
-      stored.fxDefault53=true;
+    if(stored&&stored.settings&&!stored.fxDefault52){
+      stored.settings.fx='5.2';
+      stored.fxDefault52=true;
       try{localStorage.setItem(STORAGE_KEY,JSON.stringify(stored));}catch(e){}
     }
     if(stored&&stored.settings){
