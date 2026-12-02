@@ -502,6 +502,7 @@ const I18N={
     refundYes:'YES', refundNo:'NO',
     'pp.step6':'$6 off', 'pp.pct10':'10% off', 'pp.pct15':'10% + VIP 5%', 'pp.vip':'VIP 5%',
     'pp.iter':'Selected items', 'pp.itervip':'VIP Selected', 'pp.none':'None',
+    'pd.iter':'$300 off per $3000 + 10% off', 'pd.itervip':'$300 off per $3000 + 10% + 5% off',
     'lto.off':'Off', 'lto.step':'$10 off', 'lto.step5':'$10 +5%', 'lto.step10':'$10 +5%+VIP',
     'pl.pct':'{pc}% off', 'pl.pctVip':'{pc}% + VIP 5%', 'pl.step':'{off} off per {per}',
     'pl.sfx5':' + 5% off', 'pl.sfx10':' + 5% off + VIP 5%'
@@ -523,6 +524,7 @@ const I18N={
     refundYes:'是', refundNo:'否',
     'pp.step6':'减$6', 'pp.pct10':'减10%', 'pp.pct15':'10%+VIP5%', 'pp.vip':'VIP 5%',
     'pp.iter':'迭代折扣', 'pp.itervip':'VIP 迭代折扣', 'pp.none':'无',
+    'pd.iter':'每三千减三百+9折', 'pd.itervip':'每三千减三百+9折+95折',
     'lto.off':'关', 'lto.step':'减$10', 'lto.step5':'$10 +5%', 'lto.step10':'$10 +5%+VIP',
     'pl.pct':'减{pc}%', 'pl.pctVip':'{pc}%+VIP5%', 'pl.step':'每消费{per}减{off}',
     'pl.sfx5':' + 额外5%', 'pl.sfx10':' + 额外5% + VIP 5%'
@@ -544,6 +546,7 @@ const I18N={
     refundYes:'是', refundNo:'否',
     'pp.step6':'減$6', 'pp.pct10':'減10%', 'pp.pct15':'10%+VIP5%', 'pp.vip':'VIP 5%',
     'pp.iter':'迭代折扣', 'pp.itervip':'VIP 迭代折扣', 'pp.none':'無',
+    'pd.iter':'每三千減三百+9折', 'pd.itervip':'每三千減三百+9折+95折',
     'lto.off':'關', 'lto.step':'減$10', 'lto.step5':'$10 +5%', 'lto.step10':'$10 +5%+VIP',
     'pl.pct':'減{pc}%', 'pl.pctVip':'{pc}%+VIP5%', 'pl.step':'每消費{per}減{off}',
     'pl.sfx5':' + 額外5%', 'pl.sfx10':' + 額外5% + VIP 5%'
@@ -630,7 +633,7 @@ function settings(){return{
   mbs:+$('mbsRate').value/100,mbsOn:$('mbsOn').value,
   refund:$('refundOn').value,fx:+$('fx').value
 };}
-function promoDisc(a,p){if(p.pmode==='none')return 0;if(p.pmode==='vip')return a*0.05;const pc=(p.pct||10)/100;if(p.pmode==='pct10')return a*pc;if(p.pmode==='pct15')return a*(0.05+0.95*pc);if(p.per<=0||p.off<=0)return 0;const step=Math.floor(a/p.per)*p.off,afterStep=a-step;if(p.pmode==='step5')return step+afterStep*0.05;if(p.pmode==='step10')return step+afterStep*(1-0.95*0.95);if(p.pmode==='step5vip')return step+afterStep*(1-0.95*0.95);if(p.pmode==='iter')return step+afterStep*0.10;if(p.pmode==='itervip')return step+afterStep*(1-0.90*0.95);return step;}
+function promoDisc(a,p){if(p.pmode==='none')return 0;if(p.pmode==='vip')return a*0.05;const pc=(p.pct||10)/100;if(p.pmode==='pct10')return a*pc;if(p.pmode==='pct15')return a*(0.05+0.95*pc);if(p.per<=0||p.off<=0)return 0;const step=Math.floor(a/p.per)*p.off,afterStep=a-step;if(p.pmode==='step5')return step+afterStep*0.05;if(p.pmode==='step10')return step+afterStep*(1-0.95*0.95);if(p.pmode==='step5vip')return step+afterStep*(1-0.95*0.95);if(p.pmode==='iter')return a<3000?0:step+afterStep*0.10;if(p.pmode==='itervip')return a<3000?0:step+afterStep*(1-0.90*0.95);return step;}
 function compute(a,s){
   const ep=effPromo(s);
   const disc=promoDisc(a,ep),after=a-disc;
@@ -655,6 +658,18 @@ function promoLabelOf(p){
   return base;
 }
 function promoLabel(s){return promoLabelOf(effPromo(s));}
+// Breakdown label: iter/itervip show their NAME as the main label and a
+// calculation description in the parentheses; all others keep the generic label.
+function promoMain(ep,genericKey){
+  if(ep.pmode==='iter')return t('pp.iter');
+  if(ep.pmode==='itervip')return t('pp.itervip');
+  return t(genericKey);
+}
+function promoParen(ep){
+  if(ep.pmode==='iter')return t('pd.iter');
+  if(ep.pmode==='itervip')return t('pd.itervip');
+  return promoLabelOf(ep);
+}
 function mbsLabel(s){if(s.mbsOn==='off')return t('off');return (s.mbs*100).toFixed(1).replace(/\.0$/,'')+'%';}
 function refundLabel(s){return s.refund==='on'?t('refundYes'):t('refundNo');}
 function settingsNote(s){
@@ -784,7 +799,7 @@ function renderLive(){
       <div class="rmb">${yuan(r.netRmb)}</div>
     </div>
     <div class="live-brk">
-      ${r.disc>0?`<span>${t('promo')} <span class="s">(${promoLabel(s)})</span> <b>−${money(r.disc)}</b></span>`:''}
+      ${r.disc>0?`<span>${promoMain(r.ep,'promo')} <span class="s">(${promoParen(r.ep)})</span> <b>−${money(r.disc)}</b></span>`:''}
       <span>${t('mbs')} <span class="s">(${mbsLabel(s)})</span> <b>−${money(r.mbs)}</b></span>
       <span>${t('gst')} <span class="s">(${refundLabel(s)})</span> <b>−${money(r.refund)}</b></span>
       <span>${t('saved')} <b>${money(r.saved)} · ${pc}%</b></span>
@@ -812,7 +827,7 @@ function render(){
       </div>
       <div class="breakdown">
         ${r.disc>0?`<div class="brow subt"><span class="k">${t('amountPaid')}</span><span class="val">${money(r.after)} <span class="s">${yuan(r.after*row.fx)}</span></span></div>
-        <div class="brow"><span class="k">${t('promoDiscount')} <span class="s">(${promoLabel(row)})</span></span><span class="val">−${money(r.disc)}</span></div>`:''}
+        <div class="brow"><span class="k">${promoMain(r.ep,'promoDiscount')} <span class="s">(${promoParen(r.ep)})</span></span><span class="val">−${money(r.disc)}</span></div>`:''}
         <div class="brow"><span class="k">${t('mbsRewards')} <span class="s">(${mbsLabel(row)})</span></span><span class="val">−${money(r.mbs)}</span></div>
         <div class="brow"><span class="k">${t('gstRefund')} <span class="s">(${refundLabel(row)})</span></span><span class="val">−${money(r.refund)}</span></div>
       </div>
