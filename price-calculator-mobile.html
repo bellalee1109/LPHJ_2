@@ -414,19 +414,22 @@
           <option value="none" selected>None</option>
         </select>
         <div class="seg seg-lg" data-for="promoMode">
+          <!-- Legacy promos hidden for now (restore by uncommenting):
           <button type="button" data-v="step" data-i18n="promo">Promo</button>
           <button type="button" data-v="pct10">10%</button>
           <button type="button" data-v="pct15">10+5</button>
+          -->
           <button type="button" data-v="vip">VIP</button>
           <button type="button" data-v="none" data-i18n="pp.none">None</button>
         </div>
-        <div class="sg-line promo-step">
+        <!-- Legacy promo config hidden for now; inputs kept (referenced by JS) but not shown. -->
+        <div class="sg-line promo-step" style="display:none">
           <span class="sg-lbl" data-i18n="promo.off">Off</span>
           <div class="field has-pre"><span class="pre">$</span><input id="promoOff" type="number" inputmode="decimal" value="6"></div>
           <span class="sg-lbl" data-i18n="promo.per">Per</span>
           <div class="field has-pre"><span class="pre">$</span><input id="promoPer" type="number" inputmode="decimal" value="100"></div>
         </div>
-        <div class="sg-line promo-pct">
+        <div class="sg-line promo-pct" style="display:none">
           <span class="sg-lbl">%</span>
           <div class="field sg-rate"><input id="promoPct" type="number" inputmode="decimal" value="10"><span class="suf">%</span></div>
         </div>
@@ -786,6 +789,8 @@ function loadState(){
     if(stored&&Array.isArray(stored.rows))rows=stored.rows.filter(r=>r&&typeof r.amount==='number');
     if(stored&&typeof stored.amt==='string')$('amt').value=stored.amt;
     if(stored&&(stored.lang==='en'||stored.lang==='hant'||stored.lang==='hans'))LANG=stored.lang;
+    // If a hidden/legacy promo was saved (e.g. step/pct10/pct15), fall back to None.
+    if(!PROMO_PRESETS.some(p=>p.mode===$('promoMode').value))$('promoMode').value='none';
   }catch(e){}
 }
 function renderLive(){
