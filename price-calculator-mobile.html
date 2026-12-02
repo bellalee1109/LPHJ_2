@@ -405,12 +405,12 @@
       <div class="sgs">
         <div class="sg-h2" data-i18n="promo">Promo</div>
         <select id="promoMode" class="sr-only">
+          <option value="iter">Selected items</option>
+          <option value="itervip">VIP Selected items</option>
+          <option value="vip">VIP</option>
           <option value="step">Promo</option>
           <option value="pct10">10% off</option>
           <option value="pct15">10% + VIP 5%</option>
-          <option value="vip">VIP</option>
-          <option value="iter">Selected items</option>
-          <option value="itervip">VIP Selected items</option>
           <option value="none">None</option>
         </select>
         <div class="seg seg-lg" data-for="promoMode">
@@ -572,12 +572,12 @@ const STORAGE_KEY='epc-mobile-v1';
 const SETTING_IDS=['promoOff','promoPer','promoPct','promoMode','ltoMode','mbsRate','mbsOn','refundOn','fx'];
 let compareSet=new Set();
 const PROMO_PRESETS=[
+  {mode:'iter',key:'pp.iter'},
+  {mode:'itervip',key:'pp.itervip'},
+  {mode:'vip',key:'pp.vip'},
   {mode:'step',off:6,per:100,key:'pp.step6'},
   {mode:'pct10',key:'pp.pct10'},
   {mode:'pct15',key:'pp.pct15'},
-  {mode:'vip',key:'pp.vip'},
-  {mode:'iter',key:'pp.iter'},
-  {mode:'itervip',key:'pp.itervip'},
   {mode:'none',key:'pp.none'}
 ];
 // Limited-time promo (13 Nov – 22 Nov 2026) — all built on $10 off per $100 spend.
